@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   icons: {
     icon: "/simpleIcon.png",
   },
+  twitter: {
+    card: "summary_large_image",
+    creator: "@joshbreite",
+  },
 };
 
 export default function RootLayout({
