@@ -148,10 +148,6 @@ body {
   background: #f6cba6;
 }
 
-.court-name[data-active] {
-  color: #e07a2e;
-}
-
 .court-row {
   transition: background-color 150ms ease-out;
 }
@@ -163,26 +159,9 @@ body {
   outline: none;
 }
 
-/* Toys */
-.toy-blink {
-  animation: toy-blink 900ms ease-in-out infinite;
-}
-
-@keyframes toy-blink {
-  50% {
-    opacity: 0.35;
-  }
-}
-
-.toy-range {
-  accent-color: #e07a2e;
-  height: 28px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .court-hex,
-  .court-swish,
-  .toy-blink {
+  .court-swish {
     animation: none;
     transition: none;
   }

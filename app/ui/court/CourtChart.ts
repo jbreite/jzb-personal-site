@@ -4,8 +4,8 @@
  * cluster of hexes is something he has worked on.
  *
  * Pointing at a cluster, or at any name on the page that carries
- * `data-spot`, shoots a ball from that spot to the rim. Tapping a cluster
- * scrolls to that project's section.
+ * `data-spot`, shoots a ball from that spot to the rim. Clicking a lit
+ * cluster, or its label, opens that project.
  *
  * The rest of the page is server-rendered HTML. It talks to the court through
  * the DOM: names send a `court:point` event when pointed at (CourtSync.tsx),
@@ -53,12 +53,22 @@ export const CourtMessage = UiSchema.TaggedEnum({
 type Msg = typeof CourtMessage.Type;
 type H = Html.H<Msg>;
 
-/** Scrolls to the project's section further down the page. */
-const ScrollTo = Command.make("ScrollTo", { args: { id: Schema.String } }, ({ id }) =>
-  Effect.sync(() => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  })
+const OpenSpot = Command.make(
+  "OpenSpot",
+  { args: { href: Schema.String, external: Schema.Boolean } },
+  ({ href, external }) =>
+    Effect.sync(() => {
+      if (external) window.open(href, "_blank", "noopener,noreferrer");
+      else window.location.assign(href);
+    })
 );
+
+const linkAttrs = (spot: CareerSpot) =>
+  spot.href === null
+    ? {}
+    : spot.external
+      ? { href: spot.href, target: "_blank", rel: "noopener noreferrer" }
+      : { href: spot.href };
 
 /** Marks the matching names elsewhere on the page, which live outside Effect UI. */
 const Broadcast = Command.make(
@@ -161,9 +171,8 @@ const labels = (h: H, active: string | null) =>
     const { left, top } = toPct(spot.label.x, spot.label.y);
     const shift =
       spot.label.align === "left" ? "0%" : spot.label.align === "right" ? "-100%" : "-50%";
-    return h.a
+    return (spot.href === null ? h.div : h.a.attrs(linkAttrs(spot)))
       .key(`label-${spot.id}`)
-      .attr("href", `#${spot.id}`)
       .class(
         "court-label absolute hidden sm:flex flex-col leading-none transition-opacity duration-200",
         spot.label.align === "left" ? "items-start text-left" : spot.label.align === "right" ? "items-end text-right" : "items-center text-center",
@@ -182,9 +191,8 @@ const labels = (h: H, active: string | null) =>
 const chip = (h: H, spot: CareerSpot | undefined) =>
   spot === undefined
     ? null
-    : h.a
+    : (spot.href === null ? h.span : h.a.attrs(linkAttrs(spot)))
         .key(`chip-${spot.id}`)
-        .attr("href", `#${spot.id}`)
         .class(
           "court-chip absolute left-1 top-1 sm:hidden flex flex-row items-center gap-1.5 rounded-full border border-[#e7e4dd] bg-white/95 px-2.5 py-1 text-[12px] text-[#1a1a1a] shadow-sm"
         )
@@ -192,7 +200,7 @@ const chip = (h: H, spot: CareerSpot | undefined) =>
           h.span.class("h-2 w-2 rounded-[2px]").style({ background: heatColor(spot.heat) }),
           h.span.class("font-hand text-[15px] leading-none").children(spot.title),
           h.span.class("text-[#8a857c]").children(spot.stat),
-          h.span.class("text-[#8a857c]").children("↓")
+          spot.href === null ? null : h.span.class("text-[#8a857c]").children(spot.external ? "↗" : "→")
         );
 
 export const CourtChart = Html.component({
@@ -206,12 +214,15 @@ export const CourtChart = Html.component({
       $.model.active === id ? $.model : $.set(shoot($.model, id)).run(point(id)),
     LeftCourt: ($) =>
       $.model.active === null ? $.model : $.evolve({ active: null }).run(point(null)),
-    // With a mouse, pointing already lit the cluster, so a click goes to its
-    // section. On a phone the first tap lights it and the chip leads there.
-    ClickedHex: ($, { id }) =>
-      $.model.active === id
-        ? $.run(ScrollTo.make({ id }).pipe(Command.asNoop))
-        : $.set(shoot($.model, id)).run(point(id)),
+    // With a mouse, pointing already lit the cluster, so a click opens it.
+    // On a phone the first tap lights it (and shoots), the second opens it.
+    ClickedHex: ($, { id }) => {
+      const spot = SPOTS.get(id);
+      if ($.model.active !== id || spot === undefined || spot.href === null) {
+        return $.set(shoot($.model, id)).run(point(id));
+      }
+      return $.run(OpenSpot.make({ href: spot.href, external: spot.external }).pipe(Command.asNoop));
+    },
   },
   subscriptions: () => [
     HtmlSubscription.onCustomEvent("court:point", ({ detail }) => {

@@ -5,19 +5,14 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Mounts one Effect UI component into a div. Effect UI owns everything inside
  * the div; React only gives it a place to live and tears it down on unmount.
- * Each piece is loaded on its own, so a toy's code arrives only with its section.
+ * Each piece is loaded on its own, when its island first mounts.
  */
 const pieces = {
   court: () => import("./CourtChart").then((m) => m.CourtChart),
-  fire: () => import("../toys/FireToy").then((m) => m.FireToy),
-  bashkit: () => import("../toys/BashkitToy").then((m) => m.BashkitToy),
-  herd: () => import("../toys/HerdToy").then((m) => m.HerdToy),
-  bsquared: () => import("../toys/BetToy").then((m) => m.BetToy),
-  iceberg: () => import("../toys/SwapToy").then((m) => m.SwapToy),
 } as const;
 
 export type IslandName = keyof typeof pieces;
-/** Every piece is a self-contained component with no props and no services, so one type fits them all. */
+/** Every piece is a self-contained component with no props and no services. */
 type Piece = Awaited<ReturnType<(typeof pieces)["court"]>>;
 
 export default function EffectIsland({ name, className }: { name: IslandName; className?: string }) {

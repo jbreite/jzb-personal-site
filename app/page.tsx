@@ -1,42 +1,13 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import EffectIsland, { type IslandName } from "./ui/court/EffectIsland";
+import EffectIsland from "./ui/court/EffectIsland";
 import CourtSync from "./ui/court/CourtSync";
 import Avatar from "../assets/avatar.jpg";
-import { careerSpots, type CareerSpot } from "@/constants/career";
+import { careerSpots, ledgerOrder, type CareerSpot } from "@/constants/career";
 import { heatColor, legendHeats } from "@/lib/court/chart";
 
 const spots = new Map(careerSpots.map((spot) => [spot.id, spot]));
 const spot = (id: string): CareerSpot => spots.get(id)!;
-
-/** Projects that get a section with a toy, in order, with the one sentence beside each. */
-const sections: ReadonlyArray<{ readonly id: IslandName & string; readonly sentence: ReactNode }> = [
-  {
-    id: "fire",
-    sentence:
-      "A crypto security tool I co-founded. It simulated a transaction before you signed it, so you saw what would happen first. 60k+ users, $750M+ protected, acquired by Kerberus.",
-  },
-  {
-    id: "bashkit",
-    sentence: "An open-source SDK that gives AI agents a sandboxed bash to work in.",
-  },
-  {
-    id: "herd",
-    sentence:
-      "Your whole health record on one timeline, with a chat that answers from it. In development for iOS.",
-  },
-  {
-    id: "bsquared",
-    sentence:
-      "Onchain sports betting on iOS and in Farcaster. A smart wallet pays in USDC, so there's no gas.",
-  },
-  {
-    id: "iceberg",
-    sentence: "Cross-chain token trading with USDC, like a debit card on Coinbase, but onchain.",
-  },
-];
-
-const also = ["pogo", "jzbui", "atomic", "northwestern"];
 
 const elsewhere = [
   { label: "X", detail: "@joshbreite", href: "https://x.com/joshbreite" },
@@ -63,18 +34,49 @@ function Hex({ color, size = 10 }: { color: string; size?: number }) {
 function Chip({ id }: { id: string }) {
   const s = spot(id);
   return (
-    <a href={`#${s.id}`} data-spot={s.id} className="court-chip-inline">
+    <a href={s.href ?? `#${s.id}`} {...(s.href !== null ? external(s.href) : {})} data-spot={s.id} className="court-chip-inline">
       {s.title}
     </a>
   );
 }
 
-function SpotLabel({ s }: { s: CareerSpot }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 font-hand text-[17px] leading-none text-[#e07a2e]">
-      <Hex color={heatColor(s.heat)} size={11} />
-      {s.spotName.toLowerCase()}
-    </span>
+    <section className="grid grid-cols-1 gap-y-2 sm:grid-cols-[7rem_1fr] sm:gap-x-6">
+      <h2 className="font-hand text-[18px] leading-none text-[#e07a2e] sm:pt-2">{title}</h2>
+      <ul className="flex flex-col">{children}</ul>
+    </section>
+  );
+}
+
+/** One line per project; pointing at it shoots from its spot, clicking opens it. */
+function SpotRow({ s }: { s: CareerSpot }) {
+  const body = (
+    <>
+      <span className="min-w-0">
+        <span className="text-[#1a1a1a]">{s.title}</span>
+        <span className="text-[#9a968e]">, {s.role}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-1.5 font-hand text-[17px] leading-none text-[#a19c93]">
+        <span className="hidden sm:inline">{s.spotName.toLowerCase()}</span>
+        <Hex color={heatColor(s.heat)} />
+      </span>
+    </>
+  );
+  const className =
+    "court-row -mx-2 flex items-baseline justify-between gap-3 rounded-md px-2 py-2 text-[15px] leading-snug";
+  return (
+    <li className="border-b border-[#efece6] last:border-b-0">
+      {s.href === null ? (
+        <div data-spot={s.id} tabIndex={0} className={className}>
+          {body}
+        </div>
+      ) : (
+        <a data-spot={s.id} href={s.href} {...external(s.href)} className={className}>
+          {body}
+        </a>
+      )}
+    </li>
   );
 }
 
@@ -120,85 +122,32 @@ export default function Home() {
         </figcaption>
       </figure>
 
-      <div className="flex flex-col gap-16 pt-16 sm:gap-24 sm:pt-24">
-        {sections.map(({ id, sentence }) => {
-          const s = spot(id);
-          return (
-            <section
-              key={id}
-              id={id}
-              className="grid scroll-mt-8 grid-cols-1 gap-5 md:grid-cols-[15rem_1fr] md:gap-10"
-            >
-              <div className="flex flex-col gap-2">
-                <SpotLabel s={s} />
-                <h2 data-spot={s.id} className="court-name w-fit text-[15px] font-medium uppercase tracking-[0.14em] text-[#1a1a1a]">
-                  {s.title}
-                </h2>
-                <p className="text-[14px] leading-relaxed text-[#6b665e]">{sentence}</p>
-                {s.href !== null && (
-                  <a href={s.href} {...external(s.href)} className="w-fit pt-1 text-[13px] text-[#e07a2e] hover:underline">
-                    more on {s.title} {s.external ? "↗" : "→"}
-                  </a>
-                )}
-              </div>
-              <EffectIsland name={id} className="min-h-[220px]" />
-            </section>
-          );
-        })}
-
-        <section className="grid grid-cols-1 gap-5 md:grid-cols-[15rem_1fr] md:gap-10">
-          <h2 className="font-hand text-[17px] leading-none text-[#e07a2e]">also on the court</h2>
-          <ul className="flex flex-col">
-            {also.map((id) => {
-              const s = spot(id);
-              const row = (
-                <>
-                  <span className="min-w-0">
-                    <span className="text-[#1a1a1a]">{s.title}</span>
-                    <span className="text-[#9a968e]">, {s.role}</span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1.5 font-hand text-[16px] text-[#a19c93]">
-                    <span className="hidden sm:inline">{s.spotName.toLowerCase()}</span>
-                    <Hex color={heatColor(s.heat)} />
-                  </span>
-                </>
-              );
-              const className =
-                "court-row -mx-2 flex items-baseline justify-between gap-3 rounded-md px-2 py-2 text-[14px] leading-snug";
-              return (
-                <li key={id} className="border-b border-[#efece6] last:border-b-0">
-                  {s.href === null ? (
-                    <div data-spot={s.id} tabIndex={0} className={className}>
-                      {row}
-                    </div>
-                  ) : (
-                    <a data-spot={s.id} href={s.href} {...external(s.href)} className={className}>
-                      {row}
-                    </a>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section className="grid grid-cols-1 gap-5 md:grid-cols-[15rem_1fr] md:gap-10">
-          <h2 className="font-hand text-[17px] leading-none text-[#e07a2e]">elsewhere</h2>
-          <ul className="flex flex-row flex-wrap gap-x-5 gap-y-2 text-[14px]">
-            {elsewhere.map((link) => (
-              <li key={link.label}>
-                <a href={link.href} {...external(link.href)} className="group">
-                  <span className="text-[#1a1a1a] group-hover:text-[#e07a2e]">{link.label}</span>
-                  <span className="text-[#9a968e]">, {link.detail}</span>
-                </a>
-              </li>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 pt-14">
+        {ledgerOrder.map(({ section, ids }) => (
+          <Section key={section} title={section.toLowerCase()}>
+            {ids.map((id) => (
+              <SpotRow key={id} s={spot(id)} />
             ))}
-          </ul>
-        </section>
+          </Section>
+        ))}
+        <Section title="elsewhere">
+          {elsewhere.map((link) => (
+            <li key={link.label} className="border-b border-[#efece6] last:border-b-0">
+              <a
+                href={link.href}
+                {...external(link.href)}
+                className="court-row -mx-2 flex items-baseline gap-1 rounded-md px-2 py-2 text-[15px]"
+              >
+                <span className="text-[#1a1a1a]">{link.label}</span>
+                <span className="text-[#9a968e]">, {link.detail}</span>
+              </a>
+            </li>
+          ))}
+        </Section>
       </div>
 
       <p className="pt-20 text-center font-hand text-[16px] text-[#b5b0a6]">
-        the court and the toys are written with Effect UI, as an experiment.
+        the court is written with Effect UI, as an experiment.
       </p>
     </div>
   );
