@@ -12,7 +12,9 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@9a74c82",
     "clsx": "^2.1.1",
+    "effect": "^4.1.6",
     "lucide-react": "^0.469.0",
     "next": "16.3.1",
     "posthog-js": "^1.208.1",
