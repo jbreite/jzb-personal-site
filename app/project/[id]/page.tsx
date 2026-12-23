@@ -22,7 +22,7 @@ export default function ProjectPage() {
 
   return (
     <>
-      <div className="flex flex-col gap-y-4 w-full">
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-y-4">
         <div className="flex flex-row justify-between w-full">
           <div className="flex flex-row gap-x-1">
             <button onClick={() => {

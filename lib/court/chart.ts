@@ -174,3 +174,44 @@ export const rim = (): { readonly cx: number; readonly cy: number; readonly r: n
   const [cx, cy] = toSvg(0, HOOP_Y);
   return { cx, cy, r: 0.75 * SCALE };
 };
+
+/**
+ * Makes a straight-edged path look drawn by hand: each segment is cut into
+ * short pieces and the joins wander a little to either side. `seed` gives a
+ * second pass a different wobble.
+ */
+export const sketch = (d: string, seed: number): string =>
+  d
+    .split("M")
+    .filter((part) => part.trim() !== "")
+    .map((part, partIndex) => {
+      const pts = part.split("L").map((p) => p.split(",").map(Number) as [number, number]);
+      const out: Array<string> = [];
+      let k = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const [x, y] = pts[i]!;
+        if (i === 0) {
+          out.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+          continue;
+        }
+        const [px, py] = pts[i - 1]!;
+        const len = Math.hypot(x - px, y - py);
+        const n = Math.max(1, Math.ceil(len / 14));
+        const nx = -(y - py) / (len || 1);
+        const ny = (x - px) / (len || 1);
+        for (let j = 1; j <= n; j++) {
+          const t = j / n;
+          k += 1;
+          const wobble =
+            j === n && i === pts.length - 1
+              ? 0
+              : Math.sin(seed * 1.7 + partIndex * 2.3 + k * 0.55) * 0.9 +
+                (noise(k, partIndex, seed) - 0.5) * 0.8;
+          out.push(
+            `${(px + (x - px) * t + nx * wobble).toFixed(1)},${(py + (y - py) * t + ny * wobble).toFixed(1)}`
+          );
+        }
+      }
+      return `M${out.join("L")}`;
+    })
+    .join("");
