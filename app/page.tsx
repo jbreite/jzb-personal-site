@@ -83,7 +83,7 @@ export default function Home() {
       </header>
 
       <p className="pt-6 text-[15px] leading-relaxed text-[#3d3a35]">
-        I&apos;m a product engineer at Pogo, where I lead AI. Before that I
+        I&apos;m a product engineer at Pogo. Before that I
         co-founded Fire, a crypto security tool that was acquired. Here&apos;s
         all of it as a shot chart.
       </p>
