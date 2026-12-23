@@ -9,8 +9,12 @@
  * `heat` (-1 cold to +1 hot, standing in for how well it went) are rough
  * values made up for the prototype. Josh should set the real ones.
  */
+export type ZoneKind = "rim" | "mid" | "line" | "corner3" | "three" | "logo";
+
 export type CareerSpot = {
   readonly id: string;
+  /** What kind of shot this spot is, which sets the base make chance and points. */
+  readonly kind: ZoneKind;
   readonly title: string;
   readonly zone: string;
   readonly blurb: string;
@@ -30,6 +34,7 @@ export type CareerSpot = {
 export const careerSpots: ReadonlyArray<CareerSpot> = [
   {
     id: "fire",
+    kind: "corner3",
     title: "Fire",
     zone: "Left corner three · crypto security",
     blurb:
@@ -44,6 +49,7 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
   },
   {
     id: "iceberg",
+    kind: "three",
     title: "Iceberg",
     zone: "Left wing three · onchain consumer",
     blurb:
@@ -58,6 +64,7 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
   },
   {
     id: "atomic",
+    kind: "three",
     title: "Atomic",
     zone: "Top of the key three · crypto products",
     blurb:
@@ -72,6 +79,7 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
   },
   {
     id: "bsquared",
+    kind: "three",
     title: "Bsquared",
     zone: "Right wing three · sports betting",
     blurb:
@@ -86,6 +94,7 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
   },
   {
     id: "herd",
+    kind: "corner3",
     title: "Herd",
     zone: "Right corner three · health",
     blurb:
@@ -100,6 +109,7 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
   },
   {
     id: "pogo",
+    kind: "rim",
     title: "Pogo",
     zone: "At the rim · AI",
     blurb: "Product engineer at Pogo, where I lead AI. Started there as an intern.",
@@ -113,6 +123,7 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
   },
   {
     id: "bashkit",
+    kind: "mid",
     title: "Bashkit",
     zone: "Left elbow · agent tooling",
     blurb: "Open-source SDK for sandboxed bash and agent tool primitives.",
@@ -126,6 +137,7 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
   },
   {
     id: "jzbui",
+    kind: "mid",
     title: "JZB UI",
     zone: "Right elbow · UI",
     blurb: "My own React component library.",
@@ -139,6 +151,7 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
   },
   {
     id: "northwestern",
+    kind: "line",
     title: "Northwestern",
     zone: "Free throw line · fundamentals",
     blurb:
@@ -150,5 +163,19 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
     spread: 1.4,
     volume: 9, // PLACEHOLDER
     heat: 0.1, // PLACEHOLDER
+  },
+  {
+    id: "next",
+    kind: "logo",
+    title: "What's next",
+    zone: "Logo three · what's next",
+    blurb: "Got an idea? Reach me at @joshbreite or by email.",
+    href: "https://x.com/joshbreite",
+    external: true,
+    x: 0,
+    y: 40,
+    spread: 0,
+    volume: 0, // Not drawn on the career chart; only a spot to shoot from.
+    heat: 0,
   },
 ];

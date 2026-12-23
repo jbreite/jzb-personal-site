@@ -181,3 +181,101 @@ export const hoop = (): { readonly cx: number; readonly cy: number; readonly r: 
   const [cx, cy] = toSvg(0, HOOP_Y);
   return { cx, cy, r: 0.75 * SCALE };
 };
+
+// ---------------------------------------------------------------------------
+// The playable court: every hex cell on the half court, and which career spot
+// (zone) it belongs to.
+// ---------------------------------------------------------------------------
+
+export type Cell = {
+  readonly key: string;
+  /** Center in feet. */
+  readonly x: number;
+  readonly y: number;
+  /** Center in SVG units. */
+  readonly cx: number;
+  readonly cy: number;
+  /** The career spot whose zone holds this cell. */
+  readonly spotId: string;
+  readonly three: boolean;
+};
+
+const THREE_R = 23.75;
+
+/** Which career spot a court position belongs to. */
+export const zoneOf = (x: number, y: number): { readonly spotId: string; readonly three: boolean } => {
+  const d = Math.hypot(x, y - HOOP_Y);
+  if (y > 38) return { spotId: "next", three: true };
+  // The corners are a little wider than the real 3 ft strip, so they can be hit.
+  const three = (Math.abs(x) >= 20.5 && y <= 14) || (y > 14 && d >= THREE_R);
+  if (three) {
+    if (y <= 14) return { spotId: x < 0 ? "fire" : "herd", three };
+    if (x < -9) return { spotId: "iceberg", three };
+    if (x > 9) return { spotId: "bsquared", three };
+    return { spotId: "atomic", three };
+  }
+  if (d <= 9 || (Math.abs(x) <= 8 && y <= 13)) return { spotId: "pogo", three };
+  if (Math.abs(x) <= 5 && y > 13) return { spotId: "northwestern", three };
+  return { spotId: x < 0 ? "bashkit" : "jzbui", three };
+};
+
+/** All hex cells whose centers fall on the half court. */
+export const courtCells = (): ReadonlyArray<Cell> => {
+  const r = HEX_RADIUS;
+  const w = Math.sqrt(3) * r;
+  const cells: Array<Cell> = [];
+  for (let s = 0; 1.5 * r * s <= COURT_DEPTH - 0.6; s++) {
+    for (let q = -40; q <= 40; q++) {
+      const x = w * (q + s / 2);
+      const y = 1.5 * r * s;
+      if (Math.abs(x) > COURT_WIDTH / 2 - 0.6 || y < 0.6) continue;
+      const [cx, cy] = toSvg(x, y);
+      const zone = zoneOf(x, y);
+      cells.push({ key: `${q},${s}`, x, y, cx, cy, spotId: zone.spotId, three: zone.three });
+    }
+  }
+  return cells;
+};
+
+/** The cell nearest to a point in feet, optionally only among cells in a direction. */
+export const nearestCell = (
+  cells: ReadonlyArray<Cell>,
+  x: number,
+  y: number
+): Cell => {
+  let best = cells[0]!;
+  let bestD = Infinity;
+  for (const cell of cells) {
+    const d = (cell.x - x) ** 2 + (cell.y - y) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = cell;
+    }
+  }
+  return best;
+};
+
+/** The neighbouring cell one step in a direction, or the same cell at the edge. */
+export const stepCell = (
+  cells: ReadonlyArray<Cell>,
+  from: Cell,
+  dx: number,
+  dy: number
+): Cell => {
+  const step = Math.sqrt(3) * HEX_RADIUS;
+  const target = nearestCell(cells, from.x + dx * step, from.y + dy * step);
+  return target;
+};
+
+const BASE_CHANCE: Record<string, number> = {
+  rim: 0.55,
+  mid: 0.42,
+  line: 0.46,
+  corner3: 0.39,
+  three: 0.36,
+  logo: 0.12,
+};
+
+/** Make chance from a spot: base by shot type, nudged by the spot's heat. */
+export const makeChance = (kind: string, heat: number, onFire: boolean): number =>
+  Math.max(0.05, Math.min(0.9, (BASE_CHANCE[kind] ?? 0.4) + 0.15 * heat + (onFire ? 0.08 : 0)));

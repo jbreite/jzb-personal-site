@@ -1,5 +1,6 @@
 import TextLink from "./ui/components/TextLink";
 import ButtonLink from "./ui/components/ButtonLink";
+import CourtIsland from "./ui/court/CourtIsland";
 import TwitterLogo from "../public/twitterLogo.svg";
 import FarcasterLogo from "../public/farcasterLogo.svg";
 import LinkedinLogo from "../public/linkedinLogo.svg";
@@ -21,10 +22,15 @@ const GitHubLink = "https://github.com/jbreite";
 export default function Home() {
   return (
     <>
-      <header>
+      <header className="pb-4">
         <h1 className="font-medium">Josh Breite</h1>
       </header>
 
+      <CourtIsland />
+
+      <div className="h-[1px] w-full bg-gray-200 my-8" />
+
+      <h2 className="font-medium">Scouting report</h2>
       <div className="flex flex-col gap-y-4 py-6 ">
         <p>
           I live in New York. Currently, I&apos;m a product engineer at{" "}
@@ -77,9 +83,6 @@ export default function Home() {
       <div className="flex flex-col gap-y-4">
         <h2 className="font-medium">Projects</h2>
         <ul className="flex flex-col gap-y-2">
-          <li>
-            <TextLink href="/court" label="Shot chart" />
-          </li>
           <li>
             <TextLink href="https://jzbui.com" label="JZB UI" external />
           </li>

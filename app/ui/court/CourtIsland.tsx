@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Mounts the Effect UI shot chart into a div. Effect UI owns everything inside
+ * Mounts the Effect UI court game into a div. Effect UI owns everything inside
  * the div; React only gives it a place to live and tears it down on unmount.
  */
-export default function ShotChartIsland() {
+export default function CourtIsland() {
   const root = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
 
@@ -18,18 +18,18 @@ export default function ShotChartIsland() {
 
     (async () => {
       try {
-        const [{ Effect, Fiber, Layer }, { BrowserHost }, { ShotChart }] = await Promise.all([
+        const [{ Effect, Fiber, Layer }, { BrowserHost }, { CourtGame }] = await Promise.all([
           import("effect"),
           import("@effect/ui/html"),
-          import("./ShotChart"),
+          import("./CourtGame"),
         ]);
         if (cancelled) return;
-        const fiber = Layer.launch(BrowserHost.mount(ShotChart, {}, el)).pipe(Effect.runFork);
+        const fiber = Layer.launch(BrowserHost.mount(CourtGame, {}, el)).pipe(Effect.runFork);
         stop = () => {
           Effect.runFork(Fiber.interrupt(fiber));
         };
       } catch (error) {
-        console.error("Shot chart failed to mount", error);
+        console.error("The court failed to load", error);
         setFailed(true);
       }
     })();
@@ -43,8 +43,12 @@ export default function ShotChartIsland() {
 
   return (
     <div>
-      <div ref={root} className="min-h-[200px]" />
-      {failed && <p className="text-sm text-gray-500">The chart couldn&apos;t load.</p>}
+      <div ref={root} className="min-h-[420px]" />
+      {failed && (
+        <p className="text-sm text-gray-500">
+          The court couldn&apos;t load. Everything is in the scouting report below.
+        </p>
+      )}
     </div>
   );
 }
