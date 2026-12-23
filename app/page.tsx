@@ -95,7 +95,7 @@ export default function Home() {
                 product engineer
               </span>
               <span className="block transition-transform duration-300 group-hover:-translate-y-full group-focus:-translate-y-full">
-                leads AI at Pogo
+                building at Pogo
               </span>
             </button>
           </div>
@@ -104,7 +104,7 @@ export default function Home() {
       </header>
 
       <p className="mx-auto w-full max-w-3xl pt-8 text-[17px] leading-[1.7] text-[#3d3a35] sm:text-[19px]">
-        I lead AI at <Chip id="pogo" />. Before that I co-founded <Chip id="fire" />, a crypto
+        I&apos;m a product engineer at <Chip id="pogo" />. Before that I co-founded <Chip id="fire" />, a crypto
         security tool that was acquired. On the side I build <Chip id="bashkit" /> and{" "}
         <Chip id="jzbui" />. Here&apos;s all of it as a shot chart.
       </p>
