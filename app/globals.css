@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+body {
+  background: #fcfcfa;
+}
+
 /* :root {
   --foreground-rgb: '#f7f7f7';
 
@@ -56,15 +60,28 @@ body {
 }
 
 .court-label-title {
-  font-size: clamp(10px, 2.1vw, 15px);
+  font-size: clamp(11px, 1.6vw, 13px);
 }
 
 .court-label-stat {
-  font-size: clamp(8px, 1.5vw, 11px);
+  font-size: clamp(9px, 1.3vw, 11px);
 }
 
 .court-byline {
-  font-size: clamp(7px, 1.4vw, 11px);
+  font-size: clamp(7px, 1.4vw, 10px);
+}
+
+/* Rows in the lists under the chart; the chart sets data-active on the row
+   that matches the lit cluster. */
+.court-row {
+  transition: background-color 150ms ease-out;
+}
+
+.court-row:hover,
+.court-row:focus-visible,
+.court-row[data-active] {
+  background-color: #f1efea;
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

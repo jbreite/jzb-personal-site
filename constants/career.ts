@@ -14,6 +14,12 @@ export type CareerSpot = {
   readonly title: string;
   /** A short line under the title on the chart. */
   readonly stat: string;
+  /** Which list the spot sits in under the chart. */
+  readonly section: "Work" | "Projects" | "School";
+  /** The line beside the name in that list. */
+  readonly role: string;
+  /** The spot's place on the court, short. */
+  readonly spotName: string;
   readonly zone: string;
   readonly blurb: string;
   readonly href: string | null;
@@ -36,6 +42,9 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
     id: "fire",
     title: "Fire",
     stat: "60k+ users · acquired",
+    section: "Work",
+    role: "Co-founder, acquired by Kerberus",
+    spotName: "Left corner",
     zone: "Left corner three · crypto security",
     blurb:
       "Co-founded a crypto security tool that protected $750M+ for 60k+ users. Acquired by Kerberus.",
@@ -52,6 +61,9 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
     id: "iceberg",
     title: "Iceberg",
     stat: "Onchain trading",
+    section: "Projects",
+    role: "onchain trading with USDC",
+    spotName: "Left wing",
     zone: "Left wing three · onchain consumer",
     blurb:
       "Cross-chain token trading with USDC, like a debit card on Coinbase, but onchain.",
@@ -68,6 +80,9 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
     id: "atomic",
     title: "Atomic",
     stat: "PM in residence",
+    section: "Work",
+    role: "Product manager in residence",
+    spotName: "Top of the key",
     zone: "Top of the key three · crypto products",
     blurb:
       "Started as an intern, then product manager in residence, working on many kinds of crypto products.",
@@ -84,6 +99,9 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
     id: "bsquared",
     title: "Bsquared",
     stat: "Onchain sports betting",
+    section: "Projects",
+    role: "onchain sports betting",
+    spotName: "Right wing",
     zone: "Right wing three · sports betting",
     blurb:
       "Onchain sports betting on Overtime Markets, on iOS and as a Farcaster Frame.",
@@ -100,6 +118,9 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
     id: "herd",
     title: "Herd",
     stat: "Health · in development",
+    section: "Projects",
+    role: "take control of your health",
+    spotName: "Right corner",
     zone: "Right corner three · health",
     blurb:
       "A new way to take control of your health and get to a diagnosis quicker. In development.",
@@ -116,6 +137,9 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
     id: "pogo",
     title: "Pogo",
     stat: "Product engineer · leads AI",
+    section: "Work",
+    role: "Product engineer, leading AI",
+    spotName: "At the rim",
     zone: "At the rim · AI",
     blurb: "Product engineer at Pogo, where I lead AI. Started there as an intern.",
     href: "https://www.joinpogo.com/",
@@ -131,6 +155,9 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
     id: "bashkit",
     title: "Bashkit",
     stat: "Open-source agent tools",
+    section: "Projects",
+    role: "sandboxed bash for AI agents",
+    spotName: "Left elbow",
     zone: "Left elbow · agent tooling",
     blurb: "Open-source SDK for sandboxed bash and agent tool primitives.",
     href: "https://bashkit.dev",
@@ -146,6 +173,9 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
     id: "jzbui",
     title: "JZB UI",
     stat: "React components",
+    section: "Projects",
+    role: "my React component library",
+    spotName: "Right elbow",
     zone: "Right elbow · UI",
     blurb: "My own React component library.",
     href: "https://jzbui.com",
@@ -161,6 +191,9 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
     id: "northwestern",
     title: "Northwestern",
     stat: "LOC major · CS minor",
+    section: "School",
+    role: "Learning & Organizational Change, CS minor",
+    spotName: "Free throw line",
     zone: "Free throw line · fundamentals",
     blurb:
       "Learning and Organizational Change major with a Computer Science minor.",
@@ -173,4 +206,14 @@ export const careerSpots: ReadonlyArray<CareerSpot> = [
     volume: 9, // PLACEHOLDER
     heat: 0.1, // PLACEHOLDER
   },
+];
+
+/** The order of the lists under the chart. */
+export const ledgerOrder: ReadonlyArray<{
+  readonly section: CareerSpot["section"];
+  readonly ids: ReadonlyArray<string>;
+}> = [
+  { section: "Work", ids: ["pogo", "fire", "atomic"] },
+  { section: "Projects", ids: ["bashkit", "jzbui", "herd", "bsquared", "iceberg"] },
+  { section: "School", ids: ["northwestern"] },
 ];

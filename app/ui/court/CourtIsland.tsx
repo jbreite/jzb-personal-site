@@ -43,7 +43,7 @@ export default function CourtIsland() {
 
   return (
     <div>
-      <div ref={root} className="min-h-[360px]" />
+      <div ref={root} className="aspect-[50/36]" />
       {failed && (
         <p className="text-sm text-gray-500">
           The court couldn&apos;t load. Everything is below.

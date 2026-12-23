@@ -1,14 +1,19 @@
 /**
  * The home page: Josh's career as a Kirk Goldsberry style shot chart, written
  * with Effect UI (@effect/ui, experimental). Each cluster of hexes is
- * something he has worked on. Hover or tap a cluster to light it up and read
- * about it, and click it (or its label) to open it.
+ * something he has worked on. Hover or tap a cluster to light it up, and click
+ * it again (or its label) to open it.
+ *
+ * The lists under the chart are plain server-rendered HTML. They stay in step
+ * with the chart through the DOM: a row sends a `court:point` event when it's
+ * hovered (see CourtSync.tsx), and the chart marks the active row with
+ * `data-active` when a cluster is.
  *
  * It mounts into a plain div through CourtIsland.tsx, so the rest of the site
  * stays ordinary Next.js and React.
  */
 import { Command, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
+import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
 import { careerSpots, type CareerSpot } from "@/constants/career";
 import {
@@ -19,7 +24,6 @@ import {
   dashedLines,
   heatColor,
   hexAt,
-  legendHeats,
   rim,
   toPct,
 } from "@/lib/court/chart";
@@ -29,7 +33,7 @@ const LINES = courtLines();
 const DASHED = dashedLines();
 const RIM = rim();
 const SPOTS = new Map(careerSpots.map((spot) => [spot.id, spot]));
-const LINE = "#8f8b84";
+const LINE = "#c4c0b8";
 const TWITTER = "https://x.com/joshbreite";
 
 export const CourtModel = Schema.Struct({ active: Schema.NullOr(Schema.String) });
@@ -51,6 +55,20 @@ const OpenSpot = Command.make(
       else window.location.assign(href);
     })
 );
+
+/** Marks the matching rows in the lists under the chart, which live outside Effect UI. */
+const Broadcast = Command.make(
+  "Broadcast",
+  { args: { id: Schema.NullOr(Schema.String) } },
+  ({ id }) =>
+    Effect.sync(() => {
+      for (const row of document.querySelectorAll<HTMLElement>("[data-spot]")) {
+        row.toggleAttribute("data-active", row.dataset.spot === id);
+      }
+    })
+);
+
+const point = (id: string | null) => Broadcast.make({ id }).pipe(Command.asNoop);
 
 const linkAttrs = (spot: CareerSpot) =>
   spot.href === null
@@ -83,7 +101,7 @@ const labels = (h: H, active: string | null) =>
     return tag
       .key(`label-${spot.id}`)
       .class(
-        "court-label absolute flex flex-col leading-tight transition-opacity duration-200",
+        "court-label absolute hidden sm:flex flex-col leading-tight transition-opacity duration-200",
         spot.label.align === "left" ? "items-start text-left" : spot.label.align === "right" ? "items-end text-right" : "items-center text-center",
         active !== null && active !== spot.id && "opacity-30"
       )
@@ -131,6 +149,7 @@ const court = (h: H, active: string | null) =>
           })
         ),
       labels(h, active),
+      chip(h, active === null ? undefined : SPOTS.get(active)),
       h.a
         .class("court-byline absolute tracking-[0.18em] text-[#4a4741] hover:text-black")
         .style({ ...toPct(0, 1.4), transform: "translate(-50%, -50%)" })
@@ -138,59 +157,21 @@ const court = (h: H, active: string | null) =>
         .children("BY: @JOSHBREITE")
     );
 
-const legend = (h: H) => {
-  const hex = (fill: string, k: number, i: number) =>
-    h.path.key(`${fill}${i}`).attr("d", hexAt(9 + i * 17, 10, k)).attr("fill", fill);
-  return h.div.class("flex flex-row flex-wrap items-end justify-between gap-4 text-[11px] text-[#77736c]").children(
-    h.div.class("flex flex-col items-start gap-1").children(
-      h.span.children("Time spent"),
-      h.div.class("flex flex-row items-center gap-1").children(
-        h.span.children("Less"),
-        h.svg
-          .attrs({ viewBox: "0 0 60 20", width: "60", height: "20", "aria-hidden": "true" })
-          .children([0.45, 0.7, 1].map((k, i) => hex("#bdb8ae", k, i))),
-        h.span.children("More")
-      )
-    ),
-    h.div.class("flex flex-col items-end gap-1").children(
-      h.span.children("How it went"),
-      h.div.class("flex flex-row items-center gap-1").children(
-        h.span.children("Cold"),
-        h.svg
-          .attrs({ viewBox: "0 0 104 20", width: "104", height: "20", "aria-hidden": "true" })
-          .children(legendHeats.map((heat, i) => hex(heatColor(heat), 1, i))),
-        h.span.children("Hot")
-      )
-    )
-  );
-};
-
-const card = (h: H, spot: CareerSpot | undefined) =>
-  h.div
-    .class("min-h-[112px] rounded-xl bg-[#efece5] p-4 flex flex-col gap-1")
-    .attr("aria-live", "polite")
-    .children(
-      spot === undefined
-        ? h.p
-            .class("text-sm text-[#77736c]")
-            .children("Every cluster is something I've worked on. Hover or tap one to read about it.")
-        : [
-            h.div.class("flex flex-row items-center gap-2").children(
-              h.span
-                .class("h-3 w-3 shrink-0 rounded-sm")
-                .style({ background: heatColor(spot.heat) }),
-              h.p.class("font-medium").children(spot.title),
-              h.p.class("text-xs uppercase tracking-wide text-[#77736c]").children(spot.zone)
-            ),
-            h.p.class("text-sm").children(spot.blurb),
-            spot.href === null
-              ? null
-              : h.a
-                  .class("text-sm text-blue-500 hover:text-blue-300 w-fit")
-                  .attrs(linkAttrs(spot))
-                  .children(`Open ${spot.title} →`),
-          ]
-    );
+/** On a phone the labels are hidden, so the picked cluster's name shows here. */
+const chip = (h: H, spot: CareerSpot | undefined) =>
+  spot === undefined
+    ? null
+    : (spot.href === null ? h.span : h.a.attrs(linkAttrs(spot)))
+        .key(`chip-${spot.id}`)
+        .class(
+          "court-chip absolute left-1 top-1 sm:hidden flex flex-row items-center gap-1.5 rounded-full border border-[#e7e4dd] bg-white/95 px-2.5 py-1 text-[12px] text-[#1a1a1a] shadow-sm"
+        )
+        .children(
+          h.span.class("h-2 w-2 rounded-[2px]").style({ background: heatColor(spot.heat) }),
+          h.span.children(spot.title),
+          h.span.class("text-[#9a968e]").children(spot.stat),
+          spot.href === null ? null : h.span.class("text-[#9a968e]").children("→")
+        );
 
 export const CourtChart = Html.component({
   name: "CourtChart",
@@ -199,25 +180,25 @@ export const CourtChart = Html.component({
 }).make({
   init: () => ({ active: null }),
   update: {
-    PointedAt: ($, { id }) => ($.model.active === id ? $.model : $.evolve({ active: id })),
-    LeftCourt: ($) => $.evolve({ active: null }),
+    PointedAt: ($, { id }) =>
+      $.model.active === id ? $.model : $.evolve({ active: id }).run(point(id)),
+    LeftCourt: ($) => ($.model.active === null ? $.model : $.evolve({ active: null }).run(point(null))),
     // A touch screen has no hover, so the first tap picks a cluster and the
     // second opens it. With a mouse, hovering already picked it.
     ClickedHex: ($, { id }) => {
       const spot = SPOTS.get(id);
       if ($.model.active !== id || spot === undefined || spot.href === null) {
-        return $.evolve({ active: id });
+        return $.evolve({ active: id }).run(point(id));
       }
       return $.run(OpenSpot.make({ href: spot.href, external: spot.external }).pipe(Command.asNoop));
     },
   },
-  view: (h, model) =>
-    h.div.class("flex flex-col gap-4").children(
-      court(h, model.active),
-      legend(h),
-      card(h, model.active === null ? undefined : SPOTS.get(model.active)),
-      h.p
-        .class("text-[11px] text-[#a19c93]")
-        .children("Prototype: cluster sizes and colors are rough placeholders for now.")
-    ),
+  subscriptions: () => [
+    HtmlSubscription.onCustomEvent("court:point", ({ detail }) => {
+      if (typeof detail !== "object" || detail === null || !("id" in detail)) return undefined;
+      const id = (detail as { readonly id: unknown }).id;
+      return typeof id === "string" ? CourtMessage.PointedAt({ id }) : CourtMessage.LeftCourt();
+    }),
+  ],
+  view: (h, model) => court(h, model.active),
 });
