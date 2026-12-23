@@ -35,7 +35,7 @@ body {
   }
 } */
 
-/* The career shot chart on the home page (app/ui/court/CourtChart.ts). */
+/* The career shot chart on the home page (app/site/court.ts). */
 .court-hex {
   transform-box: fill-box;
   transform-origin: center;
@@ -144,7 +144,7 @@ body {
 }
 
 .court-chip-inline:hover,
-.court-chip-inline[data-active] {
+.court-chip-inline.is-on {
   background: #f6cba6;
 }
 
@@ -154,7 +154,7 @@ body {
 
 .court-row:hover,
 .court-row:focus-visible,
-.court-row[data-active] {
+.court-row.is-on {
   background-color: #f1efea;
   outline: none;
 }
