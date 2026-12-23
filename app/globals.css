@@ -31,37 +31,45 @@ body {
   }
 } */
 
-/* The ball in the court game on the home page (app/ui/court/CourtGame.ts). */
-.court-ball {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  border-radius: 9999px;
-  background: radial-gradient(circle at 35% 35%, #f7a35c, #d9641e 70%);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
-  pointer-events: none;
-  animation: court-ball-flight 750ms cubic-bezier(0.3, 0.1, 0.4, 1) forwards;
+/* The career shot chart on the home page (app/ui/court/CourtChart.ts). */
+.court-hex {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 160ms ease-out, opacity 200ms ease-out;
+  animation: court-hex-in 420ms cubic-bezier(0.2, 0.8, 0.3, 1.25) backwards;
+  animation-delay: var(--d, 0ms);
 }
 
-@keyframes court-ball-flight {
-  0% {
-    left: var(--x0);
-    top: var(--y0);
-    transform: scale(1);
+.court-hex.is-active {
+  transform: scale(1.15);
+}
+
+.court-hex.is-dim {
+  opacity: 0.18;
+}
+
+@keyframes court-hex-in {
+  from {
+    transform: scale(0);
+    opacity: 0;
   }
-  50% {
-    transform: scale(1.9);
-  }
-  100% {
-    left: var(--x1);
-    top: var(--y1);
-    transform: scale(0.9);
-  }
+}
+
+.court-label-title {
+  font-size: clamp(10px, 2.1vw, 15px);
+}
+
+.court-label-stat {
+  font-size: clamp(8px, 1.5vw, 11px);
+}
+
+.court-byline {
+  font-size: clamp(7px, 1.4vw, 11px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .court-ball {
-    animation-duration: 1ms;
+  .court-hex {
+    animation: none;
+    transition: none;
   }
 }

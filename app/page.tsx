@@ -1,6 +1,8 @@
 import TextLink from "./ui/components/TextLink";
 import ButtonLink from "./ui/components/ButtonLink";
+import Image from "next/image";
 import CourtIsland from "./ui/court/CourtIsland";
+import Avatar from "../assets/avatar.jpg";
 import TwitterLogo from "../public/twitterLogo.svg";
 import FarcasterLogo from "../public/farcasterLogo.svg";
 import LinkedinLogo from "../public/linkedinLogo.svg";
@@ -22,15 +24,27 @@ const GitHubLink = "https://github.com/jbreite";
 export default function Home() {
   return (
     <>
-      <header className="pb-4">
-        <h1 className="font-medium">Josh Breite</h1>
-      </header>
-
-      <CourtIsland />
+      <section className="relative left-1/2 w-[min(calc(100vw-1.5rem),60rem)] -translate-x-1/2 rounded-2xl bg-[#f6f4ef] px-3 py-6 sm:px-8 sm:py-10">
+        <header className="flex flex-col items-center gap-2 pb-6 text-center">
+          <Image
+            src={Avatar}
+            alt="Josh Breite"
+            className="h-14 w-14 rounded-full"
+            priority
+          />
+          <h1 className="text-[clamp(26px,6vw,46px)] font-light uppercase tracking-[0.22em] text-[#3d3a35]">
+            Josh Breite
+          </h1>
+          <p className="text-sm text-[#77736c]">
+            Product engineer at Pogo · New York
+          </p>
+        </header>
+        <CourtIsland />
+      </section>
 
       <div className="h-[1px] w-full bg-gray-200 my-8" />
 
-      <h2 className="font-medium">Scouting report</h2>
+      <h2 className="font-medium">About</h2>
       <div className="flex flex-col gap-y-4 py-6 ">
         <p>
           I live in New York. Currently, I&apos;m a product engineer at{" "}

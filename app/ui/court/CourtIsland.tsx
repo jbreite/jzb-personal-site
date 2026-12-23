@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Mounts the Effect UI court game into a div. Effect UI owns everything inside
+ * Mounts the Effect UI court chart into a div. Effect UI owns everything inside
  * the div; React only gives it a place to live and tears it down on unmount.
  */
 export default function CourtIsland() {
@@ -18,13 +18,13 @@ export default function CourtIsland() {
 
     (async () => {
       try {
-        const [{ Effect, Fiber, Layer }, { BrowserHost }, { CourtGame }] = await Promise.all([
+        const [{ Effect, Fiber, Layer }, { BrowserHost }, { CourtChart }] = await Promise.all([
           import("effect"),
           import("@effect/ui/html"),
-          import("./CourtGame"),
+          import("./CourtChart"),
         ]);
         if (cancelled) return;
-        const fiber = Layer.launch(BrowserHost.mount(CourtGame, {}, el)).pipe(Effect.runFork);
+        const fiber = Layer.launch(BrowserHost.mount(CourtChart, {}, el)).pipe(Effect.runFork);
         stop = () => {
           Effect.runFork(Fiber.interrupt(fiber));
         };
@@ -43,10 +43,10 @@ export default function CourtIsland() {
 
   return (
     <div>
-      <div ref={root} className="min-h-[420px]" />
+      <div ref={root} className="min-h-[360px]" />
       {failed && (
         <p className="text-sm text-gray-500">
-          The court couldn&apos;t load. Everything is in the scouting report below.
+          The court couldn&apos;t load. Everything is below.
         </p>
       )}
     </div>
