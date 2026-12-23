@@ -210,7 +210,7 @@ export const Home = Html.component({
       h.p
         .class("mx-auto w-full max-w-3xl pt-8 text-[17px] leading-[1.7] text-[#3d3a35] sm:text-[19px]")
         .children(
-          "I lead AI at ",
+          "I'm a product engineer at ",
           chip(h, model.active, "pogo"),
           ". Before that I co-founded ",
           chip(h, model.active, "fire"),

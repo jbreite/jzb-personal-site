@@ -27,7 +27,7 @@ export const header = <Msg>(h: Html.H<Msg>) =>
             .class("swap-title group relative block h-[16px] overflow-hidden text-left text-[13px] text-[#a19c93]")
             .children(
               h.span.class("block transition-transform duration-300 group-hover:-translate-y-full").children("product engineer"),
-              h.span.class("block transition-transform duration-300 group-hover:-translate-y-full").children("leads AI at Pogo")
+              h.span.class("block transition-transform duration-300 group-hover:-translate-y-full").children("building at Pogo")
             )
         )
       ),
