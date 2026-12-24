@@ -4,28 +4,29 @@
  */
 import { loadPage, type PageName } from "./pages";
 
-/** What someone did before anything was listening. */
-type Early = { readonly mouse: PointerEvent | undefined; readonly click: MouseEvent | undefined };
-
-/**
- * Waits for the page's opening animations, which starting Effect UI would
- * freeze part way, unless someone starts using the page first.
- */
-const opened = async (el: HTMLElement, stopped: AbortSignal): Promise<Early> => {
+/** Notes what someone does while nothing is listening yet. `used` resolves at their first click or key press. */
+const watchEarly = () => {
+  const done = new AbortController();
+  const { signal } = done;
   let mouse: PointerEvent | undefined;
   let click: MouseEvent | undefined;
-  const done = new AbortController();
-  const signal = AbortSignal.any([done.signal, stopped]);
-  await new Promise<unknown>((resolve) => {
-    window.addEventListener("pointermove", (event) => (mouse = event), { signal });
+  window.addEventListener("pointermove", (event) => (mouse = event), { signal });
+  const used = new Promise<unknown>((resolve) => {
     window.addEventListener("click", (event) => resolve((click = event)), { signal });
     window.addEventListener("keydown", resolve, { signal });
-    stopped.addEventListener("abort", resolve, { signal: done.signal });
-    Promise.allSettled(el.getAnimations({ subtree: true }).map((animation) => animation.finished)).then(resolve);
   });
-  done.abort();
-  return { mouse, click };
+  return {
+    used,
+    stop: () => {
+      done.abort();
+      return { mouse, click };
+    },
+  };
 };
+
+/** Resolves when the page's opening animations are over. */
+const played = (el: HTMLElement) =>
+  Promise.allSettled(el.getAnimations({ subtree: true }).map((animation) => animation.finished));
 
 /** Tells the page about a mouse that is already over something in it. */
 const enter = (el: HTMLElement, { pointerType, clientX, clientY }: PointerEvent) => {
@@ -45,10 +46,14 @@ const clickAgain = (el: HTMLElement, click: MouseEvent) => {
 
 /** Runs the page in `el` until `signal` aborts. `state` is what the server rendered it with. */
 export const hydrate = async (name: PageName, el: HTMLElement, state: string, signal: AbortSignal) => {
+  const early = watchEarly();
+  signal.addEventListener("abort", early.stop);
   const code = import("./runtime");
-  const { mouse, click } = await opened(el, signal);
+  // Starting Effect UI would freeze the opening part way, so it waits, unless someone starts using the page first.
+  await Promise.race([played(el), early.used]);
   const { Effect, HtmlHydrate } = (await code).runtime();
   const page = await loadPage(name);
+  const { mouse, click } = early.stop();
   if (signal.aborted) return;
 
   const rendered = JSON.parse(state);

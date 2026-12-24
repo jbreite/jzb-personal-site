@@ -147,7 +147,7 @@ const spots = [
     title: "Pogo",
     role: "Product engineer",
     spotName: "At the rim",
-    blurb: "Built its B2B research platform from first prototype to production.",
+    blurb: "Helped build its B2B research platform from first prototype to production.",
     href: "https://www.joinpogo.com/",
     x: 0,
     y: 6.5,

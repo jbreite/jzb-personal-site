@@ -130,6 +130,9 @@ export const shotCard = <Msg>(
           .attrs({ type: "button", "aria-label": "Close" })
           .class("court-if-touch absolute right-0 top-0 z-10 h-11 w-11 text-[#6f6a62]")
           .on("click", onClose)
+          // Reached with the keyboard, it keeps the card up like a mouse on it does.
+          .on("focus", onEnter)
+          .on("blur", onLeave)
           .children(icon(h, "close", 16))
       )
     );
