@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7.75 -7.75 15.5 15.5">
+  <!-- The ball from app/site/court/Ball.ts, with heavier seams so they show in a browser tab. -->
+  <g transform="rotate(-25)" stroke="#2b2925">
+    <circle r="7" fill="#e07a2e" stroke-width="1.2" />
+    <path d="M-7,0 Q0,-3 7,0 M0,-7 Q-3,0 0,7" fill="none" stroke-width="1.1" opacity="0.8" />
+  </g>
+</svg>
