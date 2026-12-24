@@ -9,9 +9,6 @@ const hand = Caveat({ subsets: ["latin"], variable: "--font-hand" });
 export const metadata: Metadata = {
   title: "Josh Breite",
   description: "Josh Breite's personal website",
-  icons: {
-    icon: "/simpleIcon.png",
-  },
   twitter: {
     card: "summary_large_image",
     creator: "@joshbreite",
