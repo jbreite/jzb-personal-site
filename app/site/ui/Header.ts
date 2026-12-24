@@ -12,13 +12,16 @@ const SoundSwitch = Mount.make("SoundSwitch", {}, (button: HTMLButtonElement) =>
   ).pipe(Effect.andThen(Effect.never))
 );
 
-/** Turns the court's sounds off and on. sound.ts marks it when they are off. */
+/** Turns the court's sounds off and on. sound.ts marks it when they are off, or waiting for a click. */
 const soundButton = <Msg>(h: Html.H<Msg>) =>
   h.button
     .attrs({ type: "button", "aria-label": "Sound" })
     .class("sound-button relative -m-2 h-[34px] w-[34px] hover:text-[#e07a2e]")
     .onMount(SoundSwitch())
     .children(
+      h.span
+        .class("sound-hint absolute right-full top-1/2 -translate-y-1/2 whitespace-nowrap leading-none text-[#b4530f]")
+        .children("click for sound"),
       h.span.class("absolute inset-2 flex").children(icon(h, "speaker", 18)),
       h.span.class("sound-waves absolute inset-2 flex").children(icon(h, "waves", 18)),
       h.span.class("sound-mute absolute inset-2 flex").children(icon(h, "mute", 18))

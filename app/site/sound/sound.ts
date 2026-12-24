@@ -1,6 +1,7 @@
 /** The page's one sound (sound-machine.ts): its button, its memory of being turned off, and what the ball plays. */
 import {
   NEW_SOUND,
+  selectSoundHeld,
   selectSoundOn,
   transitionSound,
   type SoundEffect,
@@ -77,6 +78,7 @@ export const soundSwitch = (button: HTMLElement) => {
   const { signal } = done;
   show = () => {
     button.classList.toggle("is-off", !selectSoundOn(state));
+    button.classList.toggle("is-held", selectSoundHeld(state));
     button.setAttribute("aria-pressed", String(selectSoundOn(state)));
   };
   window.addEventListener("click", () => send({ type: "page.used" }), { capture: true, signal });

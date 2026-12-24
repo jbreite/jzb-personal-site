@@ -63,5 +63,8 @@ export function transitionSound(state: SoundState, event: SoundEvent): SoundTran
 
 const selectRunning = (state: SoundState) => state.status === "playing" || (state.status === "off" && state.running);
 
+/** Whether it is on but silent until the page is clicked. */
+export const selectSoundHeld = ({ status }: SoundState) => status === "held";
+
 /** What the button shows. */
 export const selectSoundOn = ({ status }: SoundState) => status === "held" || status === "playing";
