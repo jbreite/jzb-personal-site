@@ -329,6 +329,30 @@ body {
   display: none;
 }
 
+/*
+ * A mouse takes shots without clicking, which is what lets the sound start, so
+ * it is asked for. On a touch screen the first shot is a tap, so it isn't.
+ */
+.sound-hint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 480px) {
+  .sound-hint {
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease-out, visibility 200ms;
+  }
+
+  /* Late enough not to flash where the sound is allowed to start by itself. */
+  .sound-button.is-held .sound-hint {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 600ms;
+  }
+}
+
 /* Names in the intro sentence and section titles light their cluster. */
 .court-chip-inline {
   border-radius: 4px;
