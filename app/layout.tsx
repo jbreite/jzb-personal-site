@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Caveat, Inter } from "next/font/google";
 import "./globals.css";
 import { CSPostHogProvider } from "@/providers/Posthog";
 
 const inter = Inter({ subsets: ["latin"] });
+const hand = Caveat({ subsets: ["latin"], variable: "--font-hand" });
 
 export const metadata: Metadata = {
   title: "Josh Breite",
@@ -24,10 +25,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body className={`${inter.className} ${hand.variable}`}>
         <CSPostHogProvider>
-          <main className="flex min-h-screen flex-col items-center justify-start py-6 px-6 sm:py-16">
-            <div className="max-w-xl w-full">{children}</div>
+          <main className="flex min-h-screen flex-col items-center justify-start px-6 py-6 sm:pb-16 sm:pt-9">
+            <div className="w-full">{children}</div>
           </main>
         </CSPostHogProvider>
       </body>

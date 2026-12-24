@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Josh Breite's personal site
 
-## Getting Started
-
-First, run the development server:
+A career as a Kirk Goldsberry style shot chart. Next.js serves the pages, and [Effect UI](https://ui.effect.website) draws them and makes them interactive.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things are
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `constants/` is what the site says: the spots on the court and the project write-ups.
+- `lib/court/` works out the chart.
+- `app/site/` is the pages: `home/`, `project/`, and the `court/`, `sound/` and `ui/` they share.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Anything that changes over time has a state machine beside it, a pure function from a state and an event to the next state:
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- `home/card-machine.ts`: what is pointed at, and the card that shows it
+- `court/game-machine.ts`: shots, streaks and blocks
+- `court/ball-machine.ts`: the ball
+- `sound/sound-machine.ts`: whether there is sound

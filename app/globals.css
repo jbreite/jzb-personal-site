@@ -2,31 +2,371 @@
 @tailwind components;
 @tailwind utilities;
 
-/* :root {
-  --foreground-rgb: '#f7f7f7';
-
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
-}
-
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  background: #fcfcfa;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* The career shot chart on the home page (app/site/court/Court.ts). */
+.court-hex {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 160ms ease-out, opacity 200ms ease-out;
+  animation: court-hex-in 420ms cubic-bezier(0.2, 0.8, 0.3, 1.25) backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+.court-hex.is-active {
+  transform: scale(1.15);
+}
+
+.court-hex.is-dim {
+  opacity: 0.18;
+}
+
+@keyframes court-hex-in {
+  from {
+    transform: scale(0);
+    opacity: 0;
   }
-} */
+}
+
+.court-label {
+  font-size: clamp(16px, 2.4vw, 21px);
+  transition: opacity 200ms ease-out;
+}
+
+.court-label.is-dim {
+  opacity: 0.3;
+}
+
+/*
+ * In the intro's row of the grid, over it and a little wider. Its bottom 16px
+ * are empty and reach down to the court, so the mouse can cross from there
+ * without losing it.
+ */
+.court-card {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 14px -14px -26px;
+  z-index: 10;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 0s 180ms;
+}
+
+.court-card.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity 180ms ease-out, transform 260ms cubic-bezier(0.2, 0.8, 0.3, 1.2), visibility 0s;
+}
+
+.court-page:hover .court-card-link {
+  color: #e07a2e;
+}
+
+.court-card-box {
+  position: absolute;
+  inset: 0 0 16px;
+  overflow: hidden;
+  border: 1px solid #e7e4dd;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 24px -6px rgb(43 41 37 / 0.1), 0 3px 8px -4px rgb(43 41 37 / 0.08);
+}
+
+/*
+ * The next page fades in over the last, which stays put under it, so there is
+ * no blink between. The words are quicker, since two sentences at once is a mess.
+ */
+.court-page {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 11px;
+}
+
+.court-page > .court-clip {
+  animation: court-page-in 240ms ease-out;
+}
+
+.court-card-words {
+  background: #fff;
+  animation: court-page-in 100ms ease-out;
+}
+
+.court-page ~ .court-page {
+  z-index: 0;
+}
+
+@keyframes court-page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.court-page > .court-clip {
+  width: 136px;
+}
+
+.court-card-title {
+  font-size: 19px;
+}
+
+.court-card-blurb {
+  font-size: 16px;
+}
+
+.court-if-touch {
+  display: none;
+}
+
+/* Room for three lines of intro, however short it is, so the card over it fits. */
+@media (hover: hover) and (min-width: 768px) {
+  .court-intro {
+    min-height: calc(2rem + 3 * 1.7em);
+  }
+}
+
+/* Without a mouse or the room, it is a card under the court, over the list. */
+@media (hover: none), (max-width: 767px) {
+  .court-card {
+    grid-area: auto;
+    inset: calc(100% + 8px) 0 auto;
+    max-width: 28rem;
+    margin-inline: auto;
+    pointer-events: auto;
+  }
+
+  .court-card-box {
+    position: relative;
+    inset: 0;
+  }
+
+  .court-page {
+    position: relative;
+    gap: 14px;
+    padding: 12px 32px 12px 12px;
+  }
+
+  /* The newest page sets the height. */
+  .court-page ~ .court-page {
+    position: absolute;
+  }
+
+  .court-page > .court-clip {
+    width: 38%;
+  }
+
+  .court-card-title {
+    font-size: 16px;
+  }
+
+  .court-card-blurb {
+    font-size: 14px;
+  }
+
+  .court-if-touch {
+    display: inline-block;
+  }
+}
+
+/* ball-player.ts moves the ball, and shows it once it has. */
+.court-ball:not([transform]) {
+  opacity: 0;
+}
+
+.court-rim-front {
+  opacity: 0;
+}
+
+/* When a shot gets there the net shivers, or the rim rattles. */
+.court-swish {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: court-swish 520ms ease-out;
+}
+
+@keyframes court-swish {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+.court-rattle {
+  opacity: 0;
+  animation: court-rattle 380ms linear;
+}
+
+@keyframes court-rattle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(3px, 2px);
+  }
+  30% {
+    transform: translate(-3px, -1px);
+  }
+  50% {
+    transform: translate(2px, 1px);
+  }
+  70% {
+    opacity: 0.8;
+    transform: translate(-1px, 0);
+  }
+}
+
+.court-clank {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: court-clank 700ms ease-out;
+}
+
+@keyframes court-clank {
+  0% {
+    opacity: 0;
+    transform: rotate(-6deg) scale(0.6);
+  }
+  18% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1.15);
+  }
+  30%,
+  65% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1);
+  }
+}
+
+/* Slams down, shakes, and hangs there a moment. */
+.court-bang {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: court-bang 1300ms ease-out backwards;
+}
+
+.court-bang.is-second {
+  animation-delay: 380ms;
+}
+
+@keyframes court-bang {
+  0% {
+    opacity: 0;
+    transform: rotate(-9deg) scale(2.4);
+  }
+  9% {
+    opacity: 1;
+    transform: rotate(-9deg) scale(0.92);
+  }
+  14% {
+    transform: translate(4px, -2px) rotate(-6deg) scale(1.06);
+  }
+  19% {
+    transform: translate(-3px, 2px) rotate(-10deg) scale(1);
+  }
+  25%,
+  78% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.05);
+  }
+}
+
+/* On fire: the flame flickers until the ball gets there. */
+.court-flame {
+  animation: court-flame 110ms ease-in-out infinite alternate;
+}
+
+@keyframes court-flame {
+  from {
+    transform: skewX(-7deg) scale(1, 0.92);
+  }
+  to {
+    transform: skewX(7deg) scale(0.94, 1.14);
+  }
+}
+
+/* Handwritten on the court: blocks so far, and a streak. */
+.court-note {
+  font-size: clamp(16px, 2.6vw, 22px);
+  animation: court-note 260ms cubic-bezier(0.2, 0.8, 0.3, 1.4);
+}
+
+@keyframes court-note {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-4deg);
+  }
+}
+
+.sound-button.is-off .sound-waves,
+.sound-button:not(.is-off) .sound-mute {
+  display: none;
+}
+
+/* Names in the intro sentence and section titles light their cluster. */
+.court-chip-inline {
+  border-radius: 4px;
+  padding: 0 3px;
+  background: #fbe8d7;
+  color: #1a1a1a;
+  transition: background-color 150ms ease-out;
+}
+
+.court-chip-inline:hover,
+.court-chip-inline.is-on {
+  background: #f6cba6;
+}
+
+.court-row {
+  transition: background-color 150ms ease-out;
+}
+
+.court-row:hover,
+.court-row:focus-visible,
+.court-row.is-on {
+  background-color: #f1efea;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .court-hex,
+  .court-card,
+  .court-card.is-open,
+  .court-page > .court-clip,
+  .court-card-words,
+  .court-note {
+    animation: none;
+    transition: none;
+  }
+  /* With nothing to animate, a shot lands at once, so it can't be blocked. */
+  .court-balls,
+  .sound-button {
+    display: none;
+  }
+}
