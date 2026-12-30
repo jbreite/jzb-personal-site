@@ -79,7 +79,7 @@ const all = {
     content: [
       {
         type: "video",
-        url: "/iceberg/icebergRecording-8:27.mov",
+        url: "/iceberg/icebergRecording.mp4",
         width: 1916,
         height: 1442,
         title: "Iceberg Demo",
@@ -172,7 +172,7 @@ const all = {
     content: [
       {
         type: "video",
-        url: "/bsquared/kcOverOpendingDaySquare.mov",
+        url: "/bsquared/kcOverOpendingDaySquare.mp4",
         width: 1080,
         height: 1080,
         title: "Placing a bet",
@@ -181,7 +181,7 @@ const all = {
       },
       {
         type: "video",
-        url: "/bsquared/frameBets.mov",
+        url: "/bsquared/frameBets.mp4",
         width: 720,
         height: 720,
         title: "Farcaster Frame V2",
@@ -190,7 +190,7 @@ const all = {
       },
       {
         type: "video",
-        url: "/bsquared/bsquaredIosOnboarding.mov",
+        url: "/bsquared/bsquaredIosOnboarding.mp4",
         width: 720,
         height: 720,
         title: "Mobile Onboarding",
@@ -199,7 +199,7 @@ const all = {
       },
       {
         type: "video",
-        url: "/bsquared/betTabInteractionStates.mov",
+        url: "/bsquared/betTabInteractionStates.mp4",
         width: 1080,
         height: 1080,
         title: "Mobile Bet Tab Interaction States",

@@ -13,6 +13,7 @@ import { courtSvg } from "../court/Court";
 import { Game, NEW_GAME, Report, shoot, transitionGame } from "../court/game-machine";
 import { header } from "../ui/Header";
 import { icon } from "../ui/icons";
+import { PlayClip } from "../ui/PlayClip";
 
 const ProjectProps = Schema.Struct({
   id: Schema.Literals(projectIds),
@@ -35,6 +36,22 @@ const fit = ({ width, height }: Work) => ({
   width: `min(100%, ${width}px, calc(64vh * ${(width / height).toFixed(4)}))`,
 });
 
+const video = (h: H, work: Work, first: boolean) => {
+  const player = h.video
+    .class("h-auto rounded-md sm:rounded-xl")
+    .style(fit(work))
+    .attrs({
+      "aria-label": work.title,
+      controls: "",
+      loop: "",
+      muted: "",
+      playsinline: "",
+      preload: first ? "auto" : "metadata",
+    })
+    .children(h.source.attrs({ src: work.url, type: "video/mp4" }));
+  return first ? player.onMount(PlayClip()) : player;
+};
+
 const media = (h: H, work: Work, first: boolean) =>
   h.div
     .class(
@@ -42,19 +59,7 @@ const media = (h: H, work: Work, first: boolean) =>
     )
     .children(
       work.type === "video"
-        ? h.video
-            .class("h-auto rounded-md sm:rounded-xl")
-            .style(fit(work))
-            .attrs({
-              "aria-label": work.title,
-              controls: "",
-              loop: "",
-              muted: "",
-              playsinline: "",
-              preload: first ? "auto" : "metadata",
-              ...(first ? { autoplay: "" } : {}),
-            })
-            .children(h.source.attrs({ src: work.url, type: "video/mp4" }))
+        ? video(h, work, first)
         : h.img
             .class("h-auto rounded-md sm:rounded-xl")
             .style(fit(work))
@@ -117,7 +122,7 @@ export const ProjectPage = Html.component({
           h.li.key(work.url).class("flex flex-col gap-5").children(
             // Above its picture, which can be as tall as the screen.
             h.div.class("flex max-w-[33rem] flex-col").children(
-              h.span.class("-ml-0.5 font-hand text-[18px] leading-none text-[#e07a2e]").children(
+              h.span.class("-ml-0.5 font-hand text-[18px] leading-none text-[#b4530f]").children(
                 String(index + 1).padStart(2, "0")
               ),
               h.h2.class("pt-2 text-[16px] leading-snug text-[#1a1a1a]").children(work.title),

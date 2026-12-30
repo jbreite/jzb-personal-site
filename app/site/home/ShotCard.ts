@@ -9,21 +9,8 @@ import { careerSpots, spotById, type CareerSpot } from "@/constants/career";
 import { heatColor } from "@/lib/court/chart";
 import { hexMark, icon } from "../ui/icons";
 import { isOffsite, linkTo } from "../ui/links";
+import { PlayClip } from "../ui/PlayClip";
 import type { Page } from "./card-machine";
-
-/**
- * Plays a clip on a loop. Muting has to be done on the element itself, since
- * browsers ignore the `muted` attribute on a video made by script and then
- * refuse to autoplay it. With reduced motion it keeps to the poster.
- */
-const PlayClip = Mount.make("PlayClip", {}, (video: HTMLVideoElement) =>
-  Effect.sync(() => {
-    video.muted = true;
-    // Refused in low power mode: the poster stays up, which is fine.
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) video.play().catch(() => {});
-    return Component.noop;
-  })
-);
 
 const media = <Msg>(h: Html.H<Msg>, spot: CareerSpot, frame: string) => {
   const { clip } = spot;

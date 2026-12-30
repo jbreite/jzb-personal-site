@@ -7,6 +7,6 @@ export const section = <Msg, C extends View.Children<Msg>>(h: Html.H<Msg>, title
     .key(`section-${title}`)
     .class("grid grid-cols-1 gap-y-2 sm:grid-cols-[7rem_1fr] sm:gap-x-6")
     .children(
-      h.h2.class("font-hand text-[18px] leading-none text-[#e07a2e] sm:pt-2").children(title),
+      h.h2.class("font-hand text-[18px] leading-none text-[#b4530f] sm:pt-2").children(title),
       h.ul.class("flex flex-col").children(rows)
     );
