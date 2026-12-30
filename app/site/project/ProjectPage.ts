@@ -117,7 +117,7 @@ export const ProjectPage = Html.component({
           h.li.key(work.url).class("flex flex-col gap-5").children(
             // Above its picture, which can be as tall as the screen.
             h.div.class("flex max-w-[33rem] flex-col").children(
-              h.span.class("-ml-0.5 font-hand text-[18px] leading-none text-[#e07a2e]").children(
+              h.span.class("-ml-0.5 font-hand text-[18px] leading-none text-[#b4530f]").children(
                 String(index + 1).padStart(2, "0")
               ),
               h.h2.class("pt-2 text-[16px] leading-snug text-[#1a1a1a]").children(work.title),

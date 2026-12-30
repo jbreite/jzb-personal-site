@@ -83,6 +83,8 @@ export const Home = Html.component({
       .on("click", ({ pointerType }) => (pointerType === "touch" && lit !== null ? HomeMessage.Dismissed() : undefined))
       .children(
         header(h),
+        // The header shows the name on every page; here it is also the page's title.
+        h.h1.class("sr-only").children("Josh Breite, product engineer"),
         // One grid, so the card can take the intro's place, or go under the court.
         h.div.class("relative mx-auto grid w-full max-w-3xl grid-cols-1").children(
           h.p
